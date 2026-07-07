@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Poll Vote Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #1a1a2e;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+      color: #ffffff;
+    }
+
+    .infographic-container {
+      background-color: #1a1a2e;
+      padding: 40px 20px;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 700px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      position: relative;
+    }
+
+    .infographic-title {
+      font-size: 2.2em;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 30px;
+      color: #ffffff;
+      letter-spacing: 1px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 12px 24px;
+      font-weight: 600;
+      font-size: 16px;
+      border-radius: 9999px;
+      color: white;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      min-width: 120px;
+    }
+
+    .btn-red {
+      background: linear-gradient(to right, #e24a4a, #ff6b6b);
+    }
+
+    .btn-blue {
+      background: linear-gradient(to right, #4a90e2, #6bb2ff);
+    }
+
+    .btn-green {
+      background: linear-gradient(to right, #64dd17, #85e05c);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .chart-grid {
+      position: absolute;
+      top: 180px;
+      left: 50px;
+      right: 50px;
+      bottom: 40px;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      pointer-events: none;
+      opacity: 0.3;
+    }
+
+    .grid-line {
+      border-left: 1px solid rgba(255, 255, 255, 0.2);
+      height: 100%;
+    }
+
+    .chart-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: relative;
+      z-index: 1;
+      padding-left: 50px;
+      padding-right: 50px;
+    }
+
+    .bar-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .bar-label {
+      width: 100px;
+      flex-shrink: 0;
+      text-align: right;
+      font-size: 1.1em;
+    }
+
+    .bar-background {
+      flex-grow: 1;
+      height: 30px;
+      background-color: #3a3a5a;
+      border-radius: 15px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 15px;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .bar-fill.red { background: linear-gradient(to right, #e24a4a, #ff6b6b); }
+    .bar-fill.blue { background: linear-gradient(to right, #4a90e2, #6bb2ff); }
+    .bar-fill.green { background: linear-gradient(to right, #64dd17, #85e05c); }
+
+    .count-text {
+      margin-left: 15px;
+      min-width: 50px;
+    }
+
+    #total {
+      margin-top: 25px;
+      text-align: center;
+      font-size: 1.1em;
+      font-weight: bold;
+    }
+
+    @media (max-width: 768px) {
+      .bar-label { width: 80px; font-size: 1em; }
+      .bar-background { height: 25px; }
+    }
+
+    @media (max-width: 480px) {
+      .bar-label { width: 70px; font-size: 0.9em; }
+      .bar-background { height: 20px; }
+      button { font-size: 14px; padding: 10px 20px; min-width: 100px; }
+      .buttons { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="infographic-container">
+    <h1 class="infographic-title">Live Poll Vote Tracker</h1>
+
+    <div class="buttons">
+      <button class="btn-red" id="voteRed">Vote Red</button>
+      <button class="btn-blue" id="voteBlue">Vote Blue</button>
+      <button class="btn-green" id="voteGreen">Vote Green</button>
+    </div>
+
+    <!-- Grid Lines -->
+    <div class="chart-grid">
+      <div class="grid-line"></div><div class="grid-line"></div><div class="grid-line"></div>
+      <div class="grid-line"></div><div class="grid-line"></div><div class="grid-line"></div>
+      <div class="grid-line"></div><div class="grid-line"></div><div class="grid-line"></div>
+      <div class="grid-line"></div>
+    </div>
+
+    <!-- Chart Bars -->
+    <div class="chart-bars">
+      <div class="bar-item">
+        <div class="bar-label">Team Red</div>
+        <div class="bar-background">
+          <div class="bar-fill red" id="barRed"></div>
+        </div>
+        <div class="count-text" id="countRed">0</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-label">Team Blue</div>
+        <div class="bar-background">
+          <div class="bar-fill blue" id="barBlue"></div>
+        </div>
+        <div class="count-text" id="countBlue">0</div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-label">Team Green</div>
+        <div class="bar-background">
+          <div class="bar-fill green" id="barGreen"></div>
+        </div>
+        <div class="count-text" id="countGreen">0</div>
+      </div>
+    </div>
+
+    <div id="total">Total Votes: 0</div>
+  </div>
+
+  <script>
+    const voteRed = document.getElementById('voteRed');
+    const voteBlue = document.getElementById('voteBlue');
+    const voteGreen = document.getElementById('voteGreen');
+
+    const barRed = document.getElementById('barRed');
+    const barBlue = document.getElementById('barBlue');
+    const barGreen = document.getElementById('barGreen');
+
+    const countRed = document.getElementById('countRed');
+    const countBlue = document.getElementById('countBlue');
+    const countGreen = document.getElementById('countGreen');
+    const totalText = document.getElementById('total');
+
+    let votes = {
+      red: parseInt(localStorage.getItem('vote_red')) || 0,
+      blue: parseInt(localStorage.getItem('vote_blue')) || 0,
+      green: parseInt(localStorage.getItem('vote_green')) || 0,
+    };
+
+    function updateDisplay() {
+      const total = votes.red + votes.blue + votes.green;
+      const redPct = total ? (votes.red / total) * 100 : 0;
+      const bluePct = total ? (votes.blue / total) * 100 : 0;
+      const greenPct = total ? (votes.green / total) * 100 : 0;
+
+      barRed.style.width = redPct + '%';
+      barBlue.style.width = bluePct + '%';
+      barGreen.style.width = greenPct + '%';
+
+      countRed.textContent = votes.red;
+      countBlue.textContent = votes.blue;
+      countGreen.textContent = votes.green;
+      totalText.textContent = `Total Votes: ${total}`;
+    }
+
+    function saveVotes() {
+      localStorage.setItem('vote_red', votes.red);
+      localStorage.setItem('vote_blue', votes.blue);
+      localStorage.setItem('vote_green', votes.green);
+    }
+
+    voteRed.addEventListener('click', () => {
+      votes.red++;
+      updateDisplay();
+      saveVotes();
+    });
+
+    voteBlue.addEventListener('click', () => {
+      votes.blue++;
+      updateDisplay();
+      saveVotes();
+    });
+
+    voteGreen.addEventListener('click', () => {
+      votes.green++;
+      updateDisplay();
+      saveVotes();
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>

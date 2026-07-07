@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Photo Gallery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            inter: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .modal {
+      transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+      opacity: 0;
+      visibility: hidden;
+    }
+    .modal.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal.visible .modal-content-scroll {
+      animation: scaleIn 0.3s ease-out;
+    }
+    @keyframes scaleIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .clicked {
+      outline: 4px solid #3b82f6;
+      outline-offset: -4px;
+      transition: outline 0.2s ease;
+      z-index: 10;
+    }
+    .fade-in {
+      animation: fadeInImage 0.3s ease-in-out;
+    }
+    @keyframes fadeInImage {
+      from {
+        opacity: 0.5;
+        transform: scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-100 flex justify-center items-center min-h-screen p-6">
+  <div class="container mx-auto max-w-4xl">
+    <h1 class="text-4xl font-extrabold text-center mb-8 text-gray-800">📸 My Cat Photo Gallery</h1>
+
+    <!-- Photo Grid -->
+    <div id="photoGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+      <!-- Images -->
+      <div class="aspect-square overflow-hidden rounded-lg shadow group hover:shadow-lg transition">
+        <img src="https://i.pinimg.com/736x/bf/6e/29/bf6e296386c67b027cd3d234e3c6efa4.jpg"
+             alt="Cat 1"
+             class="w-full h-full object-cover cursor-pointer"
+             data-full-src="https://i.pinimg.com/736x/bf/6e/29/bf6e296386c67b027cd3d234e3c6efa4.jpg"
+             data-caption="Just a cute cat enjoying the sun. #catlife #sunnyday">
+      </div>
+      <div class="aspect-square overflow-hidden rounded-lg shadow group hover:shadow-lg transition">
+        <img src="https://i.pinimg.com/736x/de/a1/b2/dea1b26ed44c0a717205aa117d0bf44f.jpg"
+             alt="Cat 2"
+             class="w-full h-full object-cover cursor-pointer"
+             data-full-src="https://i.pinimg.com/736x/de/a1/b2/dea1b26ed44c0a717205aa117d0bf44f.jpg"
+             data-caption="My fluffy friend always ready for a nap. 😴 #catsofinstagram #sleepycat">
+      </div>
+      <div class="aspect-square overflow-hidden rounded-lg shadow group hover:shadow-lg transition">
+        <img src="https://i.pinimg.com/736x/99/51/16/995116e6fbaf09323961f6cea083c68d.jpg"
+             alt="Cat 3"
+             class="w-full h-full object-cover cursor-pointer"
+             data-full-src="https://i.pinimg.com/736x/99/51/16/995116e6fbaf09323961f6cea083c68d.jpg"
+             data-caption="Caught in the act! What are you planning, little one? 🤔 #mischief #catlover">
+      </div>
+      <div class="aspect-square overflow-hidden rounded-lg shadow group hover:shadow-lg transition">
+        <img src="https://stickerrs.com/wp-content/uploads/2024/03/Cat-Meme-Stickers-Featured.png"
+             alt="Cat Meme"
+             class="w-full h-full object-cover cursor-pointer"
+             data-full-src="https://stickerrs.com/wp-content/uploads/2024/03/Cat-Meme-Stickers-Featured.png"
+             data-caption="When you try to be serious but your inner meme takes over. 😂 #catmeme #funnycat">
+      </div>
+      <div class="aspect-square overflow-hidden rounded-lg shadow group hover:shadow-lg transition">
+        <img src="https://i.cbc.ca/1.5359228.1577206958!/fileImage/httpImage/image.jpg_gen/derivatives/16x9_1180/smudge-the-viral-cat.jpg"
+             alt="Smudge"
+             class="w-full h-full object-cover cursor-pointer"
+             data-full-src="https://i.cbc.ca/1.5359228.1577206958!/fileImage/httpImage/image.jpg_gen/derivatives/16x9_1180/smudge-the-viral-cat.jpg"
+             data-caption="The legendary Smudge Lord, forever confused by vegetables. 🥬 #smudgethecat #memelord">
+      </div>
+      <div class="aspect-square overflow-hidden rounded-lg shadow group hover:shadow-lg transition">
+        <img src="https://i.pinimg.com/736x/51/58/a3/5158a351751bf212f4e52ce23464a8aa.jpg"
+             alt="Cat 6"
+             class="w-full h-full object-cover cursor-pointer"
+             data-full-src="https://i.pinimg.com/736x/51/58/a3/5158a351751bf212f4e52ce23464a8aa.jpg"
+             data-caption="Just chilling, living my best cat life. 🐾 #catlover #relaxing">
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="imageModal" class="modal fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center p-4 z-50">
+    <div class="modal-content-scroll relative bg-white rounded-lg shadow-xl w-full max-w-lg sm:max-w-2xl flex flex-col md:flex-row overflow-hidden">
+      <button id="closeModal" class="absolute top-2 right-2 text-gray-700 bg-white rounded-full p-1 hover:bg-gray-100">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+      <div class="w-full md:w-3/5 bg-black flex items-center justify-center">
+        <img id="modalImage" src="" alt="Full image" class="w-full h-auto object-contain rounded-lg max-h-[90vh]">
+      </div>
+      <div class="w-full md:w-2/5 p-4 flex flex-col">
+        <div class="flex items-center gap-3 border-b pb-2">
+          <img src="https://placehold.co/40x40/E5E7EB/4B5563?text=P" class="w-10 h-10 rounded-full">
+          <span class="font-semibold text-gray-800">your_username</span>
+        </div>
+        <div class="flex-grow py-3 overflow-y-auto text-sm text-gray-700">
+          <p><span class="font-semibold">your_username</span> <span id="modalCaption"></span></p>
+          <p class="text-gray-400 text-xs mt-2">View all 5 comments</p>
+        </div>
+        <div class="border-t pt-3">
+          <div class="flex justify-between items-center mb-2">
+            <div class="flex gap-4 text-gray-600">
+              <button class="hover:text-red-500 transition">❤️</button>
+              <button class="hover:text-blue-500 transition">💬</button>
+              <button class="hover:text-green-500 transition">🔗</button>
+            </div>
+            <button class="hover:text-yellow-500 transition">📌</button>
+          </div>
+          <p class="text-sm font-semibold text-gray-800">1,234 likes</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const modal = document.getElementById('imageModal');
+      const modalImage = document.getElementById('modalImage');
+      const modalCaption = document.getElementById('modalCaption');
+      const closeModal = document.getElementById('closeModal');
+      const photoGrid = document.getElementById('photoGrid');
+      let currentClicked = null;
+
+      photoGrid.addEventListener('click', (e) => {
+        const img = e.target.closest('img');
+        if (!img || !photoGrid.contains(img)) return;
+
+        if (currentClicked) {
+          currentClicked.classList.remove('clicked');
+        }
+
+        currentClicked = img;
+        img.classList.add('clicked', 'fade-in');
+        setTimeout(() => img.classList.remove('fade-in'), 300);
+
+        modalImage.src = img.getAttribute('data-full-src');
+        modalCaption.textContent = img.getAttribute('data-caption');
+        modal.classList.add('visible');
+      });
+
+      const hideModal = () => {
+        modal.classList.remove('visible');
+        if (currentClicked) {
+          currentClicked.classList.remove('clicked');
+          currentClicked = null;
+        }
+      };
+
+      closeModal.addEventListener('click', hideModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) hideModal();
+      });
+    });
+  </script>
+</body>
+</html>

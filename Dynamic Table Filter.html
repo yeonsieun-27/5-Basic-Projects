@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dynamic Table Filter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 2rem;
+      background-color: #f4f4f4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h2 {
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .filter-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    input[type="text"] {
+      width: 300px;
+    }
+
+    input, select {
+      padding: 10px 15px;
+      margin: 5px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background-color: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+      transition: border 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: #6d7ae0;
+      outline: none;
+      box-shadow: 0 0 5px rgba(109, 122, 224, 0.5);
+    }
+
+    .table-container {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    table {
+      width: 80%;
+      max-width: 800px;
+      border-collapse: separate;
+      border-spacing: 0;
+      background-color: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    thead {
+      background-color: #6d7ae0;
+      color: #ffffff;
+    }
+
+    th, td {
+      padding: 12px 20px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    thead th:first-child {
+      border-top-left-radius: 12px;
+    }
+
+    thead th:last-child {
+      border-top-right-radius: 12px;
+    }
+
+    tbody tr:last-child td:first-child {
+      border-bottom-left-radius: 12px;
+    }
+
+    tbody tr:last-child td:last-child {
+      border-bottom-right-radius: 12px;
+    }
+
+    tbody tr {
+      background-color: #ffffff;
+      transition: background-color 0.3s ease;
+    }
+
+    tbody tr:hover {
+      background-color: #edecfe;
+    }
+
+    tr.hide {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="filter-container">
+    <h2>Dynamic Table Filter</h2>
+    <div class="filter-controls">
+      <input type="text" id="searchInput" placeholder="Search...">
+      <select id="columnSelect">
+        <option value="0">Name</option>
+        <option value="1">Age</option>
+        <option value="2">Email</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Age</th>
+          <th>Email</th>
+        </tr>
+      </thead>
+      <tbody id="dataTable">
+        <tr><td>Anna Reyes</td><td>25</td><td>anna@example.com</td></tr>
+        <tr><td>Brian Cruz</td><td>32</td><td>brian@example.com</td></tr>
+        <tr><td>Cathy Lee</td><td>28</td><td>cathy@example.com</td></tr>
+        <tr><td>David Tan</td><td>41</td><td>david@example.com</td></tr>
+        <tr><td>Emily Chen</td><td>22</td><td>emily@example.com</td></tr>
+        <tr><td>Francis Go</td><td>30</td><td>francis@example.com</td></tr>
+        <tr><td>Grace Yu</td><td>35</td><td>grace@example.com</td></tr>
+        <tr><td>Henry Lim</td><td>29</td><td>henry@example.com</td></tr>
+        <tr><td>Ivy Ong</td><td>26</td><td>ivy@example.com</td></tr>
+        <tr><td>Jack dela Cruz</td><td>40</td><td>jack@example.com</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const searchInput = document.getElementById('searchInput');
+    const columnSelect = document.getElementById('columnSelect');
+    const rows = document.querySelectorAll('#dataTable tr');
+
+    searchInput.addEventListener('input', function(event) {
+      const filter = event.target.value.toLowerCase();
+      const colIndex = parseInt(columnSelect.value);
+
+      rows.forEach(row => {
+        const cellText = row.cells[colIndex].textContent.toLowerCase();
+        row.classList.toggle('hide', !cellText.includes(filter));
+      });
+    });
+
+    columnSelect.addEventListener('change', () => {
+      searchInput.dispatchEvent(new Event('input'));
+    });
+  </script>
+
+</body>
+</html>
